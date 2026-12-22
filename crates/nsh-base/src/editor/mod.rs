@@ -95,6 +95,9 @@ pub struct EditorProps {
     /// The gutter's line numbers (default true).
     #[prop(default = true)]
     pub line_numbers: Prop<bool>,
+    /// What the gutter shows for each line, in place of its number; a line
+    /// past the end of the list shows nothing.
+    pub line_number_labels: Prop<Option<Vec<SharedString>>>,
     /// Long lines wrap at the editor's width, rather than scrolling
     /// sideways.
     #[prop(default)]

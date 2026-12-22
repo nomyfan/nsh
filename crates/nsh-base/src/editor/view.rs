@@ -184,7 +184,10 @@ fn gutter(ed: Ed, pointer: GutterPointer) -> impl IntoElement {
                 return px(0.0);
             }
             let st = ed.st.borrow();
-            let digits = st.buffer.line_count().max(1).ilog10() as usize + 1;
+            let digits = props.line_number_labels.with(|labels| match labels {
+                Some(labels) => labels.iter().map(|l| l.chars().count()).max().unwrap_or(0),
+                None => st.buffer.line_count().max(1).ilog10() as usize + 1,
+            });
             let zero = super::controller::text_width(&st.font.css(), "0");
             // Whole points: the text engines of AppKit, UIKit and Win32 round
             // a measured width up, so a number laid out in the exact width
@@ -579,7 +582,18 @@ fn gutter_row(
             move || props.line_numbers.get(),
             move || {
                 let info = info;
-                let number = move || info.get().number.map(|n| n.to_string()).unwrap_or_default();
+                let number = move || {
+                    let Some(n) = info.get().number else {
+                        return String::new();
+                    };
+                    props.line_number_labels.with(|labels| match labels {
+                        Some(labels) => labels
+                            .get(n as usize - 1)
+                            .map(|l| l.to_string())
+                            .unwrap_or_default(),
+                        None => n.to_string(),
+                    })
+                };
                 let ed = press_ed.clone();
                 let number_width = number_width.clone();
                 // The row's number changes with each edit above it: the
